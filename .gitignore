@@ -1,0 +1,20 @@
+# Dependencies & builds
+node_modules/
+dist/
+.vite/
+
+# Internal agent brief (never publish to public repo)
+PORTFOLIO_CONTEXT.md
+
+# Local reference clones (must never be published)
+.refs/
+
+# Test artifacts
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# OS / Editor
+.DS_Store
+*.log
