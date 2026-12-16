@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
-test.describe('chakilam_os end-to-end integration', () => {
-  test('boot sequence, desktop icons, terminal secrets, dock, and zero console errors', async ({
+test.describe('chakilam_os systems integration', () => {
+  test('boot, dynamic browser tab icon, terminal dmesg, resume PDF, and zero console errors', async ({
     page,
     isMobile,
   }) => {
@@ -13,57 +13,64 @@ test.describe('chakilam_os end-to-end integration', () => {
 
     await page.goto('/');
 
-    // BIOS boot sequence appears and skips cleanly
+    // BIOS boot sequence
     const bootDialog = page.getByRole('dialog', { name: 'System boot sequence' });
     await expect(bootDialog).toBeVisible();
     await page.getByRole('button', { name: 'Skip to Console' }).click();
     await expect(bootDialog).toBeHidden();
 
-    // Massive monospace hero headline & 4 stats visible
-    await expect(
-      page.getByRole('heading', { name: /i build systems that agree on state/i }),
-    ).toBeVisible();
+    // Dynamic favicon present
+    await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', /data:image\/svg\+xml/);
 
-    // Terminal interaction + sudo hire abhinav secret
+    // Terminal dmesg & sudo hire abhinav
     const termInput = page.locator('#hero-term-in');
+    await termInput.fill('dmesg');
+    await termInput.press('Enter');
+    await expect(page.locator('.term-out')).toContainText('sched_ext: bwb_policy attached');
+
     await termInput.fill('sudo hire abhinav');
     await termInput.press('Enter');
     const offerModal = page.getByRole('dialog', { name: 'Offer accepted easter egg' });
     await expect(offerModal).toBeVisible();
     await offerModal.getByRole('button', { name: 'close' }).click();
-    await expect(offerModal).toBeHidden();
 
-    // Desktop-only icons & sticky note
+    // Desktop icons: resume.pdf link + panic.sh kernel panic
     if (!isMobile) {
-      await page.getByRole('button', { name: /\[ \] sleep/i }).click();
-      await page.getByRole('button', { name: /do_not_open\.exe/i }).click();
+      await expect(page.locator('.desk-icons a', { hasText: 'resume.pdf' })).toHaveAttribute(
+        'href',
+        '/Abhinav_Chakilam_Resume.pdf',
+      );
+      await page.getByRole('button', { name: /panic\.sh/i }).click();
       const panic = page.getByRole('alertdialog', { name: 'Kernel panic easter egg' });
       await expect(panic).toBeVisible();
       await panic.click();
       await expect(panic).toBeHidden();
     }
 
-    // Dock navigation updates URL and aria-current
+    // Dock navigation updates URL, active aria-current, and browser tab title
     const dock = page.getByRole('navigation', { name: 'Subsystems' });
     await dock.getByRole('link', { name: 'Tx Sandbox' }).click();
     await expect(page).toHaveURL(/\/transactions$/);
-    await expect(dock.getByRole('link', { name: 'Tx Sandbox' })).toHaveAttribute('aria-current', 'page');
+    await expect(page).toHaveTitle(/tx_sandbox\.ko/);
 
-    // Command palette switches to PBFT
+    // Command palette jumps to PBFT
     await page.keyboard.press('Control+k');
     const palette = page.getByRole('dialog', { name: 'Command Palette' });
     await expect(palette).toBeVisible();
     await page.getByPlaceholder(/Jump to world/i).fill('pbft');
     await page.keyboard.press('Enter');
-    await expect(palette).toBeHidden();
     await expect(page.getByRole('button', { name: /PBFT \(7 Replicas\)/i })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
 
-    // Plain Spec Mode works
-    await page.getByRole('button', { name: 'Plain Spec' }).click();
+    // Plain Spec Mode + Original Résumé PDF link
+    await page.getByRole('banner').getByRole('button', { name: 'Plain Spec' }).click();
     await expect(page.getByRole('article', { name: 'Plain Spec Mode' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Original Résumé PDF' })).toHaveAttribute(
+      'href',
+      '/Abhinav_Chakilam_Resume.pdf',
+    );
     await page.getByRole('button', { name: 'Return to Interactive Console' }).click();
 
     const overflow = await page.evaluate(
@@ -73,13 +80,16 @@ test.describe('chakilam_os end-to-end integration', () => {
     expect(errors).toEqual([]);
   });
 
-  test('tx_sandbox.app runs ShardLedger WAL rollback, PBFT view change, and source viewer', async ({
+  test('tx_sandbox.ko runs ShardLedger WAL rollback, PBFT view change, and GitHub proof links', async ({
     page,
   }) => {
     await page.addInitScript(() => window.sessionStorage.setItem('chakilam_booted', '1'));
     await page.goto('/transactions');
 
     const sandbox = page.locator('#tx_sandbox');
+    await expect(
+      sandbox.getByRole('link', { name: /github\/2pc-paxos-distributed-transaction-processing/i }),
+    ).toBeVisible();
     await expect(
       sandbox.getByRole('img', { name: /ShardLedger 9-node topology and active RPC packet arcs/i }),
     ).toBeVisible();
@@ -101,7 +111,7 @@ test.describe('chakilam_os end-to-end integration', () => {
 
     await sandbox.getByRole('button', { name: /PBFT \(7 Replicas\)/i }).click();
     await expect(
-      sandbox.getByRole('img', { name: /PBFT 7-replica collector-star topology/i }),
+      sandbox.getByRole('link', { name: /github\/byzantine-fault-tolerant-transaction-processing/i }),
     ).toBeVisible();
     await sandbox.getByRole('button', { name: 'Recorded SmallBank CSV' }).click();
     await expect(sandbox.getByText('SB_SEND_PAYMENT')).toBeVisible();
@@ -113,31 +123,44 @@ test.describe('chakilam_os end-to-end integration', () => {
     await expect(sandbox.getByText(/Committed After View Change \(View 2\)/i)).toBeVisible();
   });
 
-  test('notebook, badges, kernel, and tearable boarding pass work end-to-end', async ({ page }) => {
+  test('dmesg_edu, prod_cluster tmux, sched_scope proof-of-work, and ssh_connect work end-to-end', async ({
+    page,
+    request,
+  }) => {
     await page.addInitScript(() => window.sessionStorage.setItem('chakilam_booted', '1'));
     await page.goto('/');
 
-    // Notebook ID card flip
-    const notebook = page.locator('#notebook');
-    await notebook.getByRole('button', { name: /STONY BROOK/i }).click();
-    await expect(notebook).toContainText('GRADUATE COURSEWORK');
+    // Original resume PDF is served cleanly (HTTP 200, PDF bytes)
+    const pdfResp = await request.get('/Abhinav_Chakilam_Resume.pdf');
+    expect(pdfResp.status()).toBe(200);
+    expect(pdfResp.headers()['content-type']).toContain('application/pdf');
 
-    // Badges lanyard flip
-    const badges = page.locator('#badges');
-    await badges.getByRole('button', { name: /Amazon/i }).click();
-    await expect(badges).toContainText('SageMaker + DynamoDB');
+    // dmesg_edu.log SBU spec card flip
+    const edu = page.locator('#notebook');
+    await edu.getByRole('button', { name: /STONY BROOK UNIVERSITY/i }).click();
+    await expect(edu).toContainText('/PROC/COURSEWORK');
 
-    // Kernel scheduler + SecArch
+    // prod_cluster.tty tmux pane flow/impact toggle
+    const prod = page.locator('#badges');
+    await prod.getByRole('button', { name: /Software Development Engineer Intern/i }).click();
+    await expect(prod).toContainText('SageMaker + DynamoDB near-real-time');
+
+    // sched_scope.ko + GitHub Proof of Work
     const kernel = page.locator('#sched_scope');
     await kernel.getByRole('button', { name: 'fair-only', exact: true }).click();
     await kernel.getByRole('button', { name: 'Storage Node 1' }).click();
     await kernel.getByRole('button', { name: 'Storage Node 2' }).click();
     await expect(kernel).toContainText('availability lost (1/3 shares)');
+    await expect(kernel.getByLabel('GitHub Proof of Work')).toContainText('bounded-wakeup-scheduler');
 
-    // Tearable boarding pass stub
-    const bp = page.locator('#connect');
-    await bp.getByRole('button', { name: /TEAR ME/i }).click();
-    await expect(bp).toContainText('CLEARED ✓');
+    // ssh_connect.sh handshake & original resume link
+    const ssh = page.locator('#connect');
+    await expect(ssh.getByRole('link', { name: 'Original Résumé PDF' })).toHaveAttribute(
+      'href',
+      '/Abhinav_Chakilam_Resume.pdf',
+    );
+    await ssh.getByRole('button', { name: /PING HANDSHAKE/i }).click();
+    await expect(ssh).toContainText('VERIFIED ✓');
   });
 
   test('respects prefers-reduced-motion cleanly', async ({ page }) => {

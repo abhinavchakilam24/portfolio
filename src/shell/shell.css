@@ -463,57 +463,6 @@
   border-color: var(--cyan);
 }
 
-/* Pixel Daemon Pet (kthread) */
-.pet {
-  position: fixed;
-  right: 16px;
-  bottom: 14px;
-  z-index: 86;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-}
-
-.pet-btn {
-  width: 54px;
-  height: 54px;
-  border: 2px solid #000;
-  border-radius: 10px;
-  background: #14110d;
-  box-shadow: 4px 4px #000;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 150ms var(--ease-out);
-}
-
-.pet-btn:active {
-  transform: scale(0.95);
-}
-
-.pet-bubble {
-  position: absolute;
-  bottom: calc(100% + 10px);
-  right: 0;
-  width: min(270px, 72vw);
-  background: var(--ink);
-  color: #14110d;
-  border: 2px solid #000;
-  padding: 10px 12px;
-  font-size: 12px;
-  line-height: 1.4;
-  box-shadow: 4px 4px #000;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-@media (max-width: 820px) {
-  .pet {
-    display: none;
-  }
-}
-
 /* Plain Spec Reader Mode */
 .plain-spec-wrap {
   max-width: 860px;
@@ -613,7 +562,6 @@
   .menubar,
   .dock,
   .boot-overlay,
-  .pet,
   .no-print {
     display: none !important;
   }

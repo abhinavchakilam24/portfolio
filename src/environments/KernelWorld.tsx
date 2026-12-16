@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Code2, ExternalLink } from 'lucide-react';
-import { PROJECTS } from '../data/portfolio';
+import { PROJECTS, PROOF_REPOS } from '../data/portfolio';
 import { SOURCE_EXCERPTS } from '../data/sourceExcerpts';
 import { SourceModalData } from '../shell/SourceModal';
 import { BwbMode, simulateBwbTimeline } from '../simulations/bwb';
@@ -185,7 +185,71 @@ export function KernelWorld({ onInspectSource, onInteract }: KernelWorldProps) {
                 ? `archive recoverable (${healthyCount}/3 shares)`
                 : `availability lost (${healthyCount}/3 shares)`}
             </div>
+
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', fontSize: 11 }}>
+              <a
+                href="https://www.fsl.cs.sunysb.edu/"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: 'var(--cyan)' }}
+              >
+                fsl.cs.sunysb.edu ↗
+              </a>
+              <a
+                href="https://www.filesystems.org/secarch"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: 'var(--cyan)' }}
+              >
+                filesystems.org/secarch ↗
+              </a>
+            </div>
           </aside>
+        </div>
+
+        {/* GitHub Proof-of-Work Index */}
+        <div className="pow-strip" aria-label="GitHub Proof of Work">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
+            <strong style={{ fontSize: 12, color: 'var(--cyan)' }}>
+              GITHUB :: PROOF OF WORK
+            </strong>
+            <span style={{ fontSize: 11, color: '#8b949e' }}>verified public repositories</span>
+          </div>
+          <div className="pow-grid">
+            {PROOF_REPOS.map((repo) => (
+              <div key={repo.id} className="pow-item">
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'baseline' }}>
+                  <a
+                    href={repo.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ color: 'var(--ink)', fontWeight: 700, fontSize: 12.5, wordBreak: 'break-word' }}
+                  >
+                    {repo.name} ↗
+                  </a>
+                  <span style={{ fontSize: 10.5, color: 'var(--green)', whiteSpace: 'nowrap' }}>
+                    {repo.language}
+                  </span>
+                </div>
+                <div style={{ fontSize: 11.5, color: '#8b949e', marginTop: 4 }}>{repo.summary}</div>
+                {repo.keyFiles.length > 0 && (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
+                    {repo.keyFiles.map((kf) => (
+                      <a
+                        key={kf.label}
+                        href={kf.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="term-chip"
+                      >
+                        {kf.label}
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>

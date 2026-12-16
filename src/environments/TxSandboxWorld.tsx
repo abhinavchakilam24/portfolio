@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Code2, Play, RotateCcw, SkipForward } from 'lucide-react';
+import { Code2, ExternalLink, Play, RotateCcw, SkipForward } from 'lucide-react';
 import { audioEngine } from '../core/audio';
 import { PBFT_SMALLBANK_METRICS } from '../data/benchmarks';
+import { PROOF_REPOS } from '../data/portfolio';
 import { SOURCE_EXCERPTS } from '../data/sourceExcerpts';
 import { SourceModalData } from '../shell/SourceModal';
 import {
@@ -137,6 +138,8 @@ export function TxSandboxWorld({
           ? 'var(--coral)'
           : 'var(--cyan)';
 
+  const activeRepo = PROOF_REPOS.find((r) => r.id === mode);
+
   return (
     <div className="tx-world">
       <div className="tx-inner">
@@ -148,6 +151,30 @@ export function TxSandboxWorld({
             <p style={{ color: 'var(--ink-muted)', fontSize: 13, marginTop: 8 }}>
               deterministic browser simulation of my java/grpc repos. click any node to crash it.
             </p>
+            {activeRepo && (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10, alignItems: 'center', fontSize: 11.5 }}>
+                <a
+                  href={activeRepo.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: 'var(--cyan)', fontWeight: 700 }}
+                >
+                  <span>github/{activeRepo.name}</span>
+                  <ExternalLink size={12} aria-hidden="true" />
+                </a>
+                {activeRepo.keyFiles.map((kf) => (
+                  <a
+                    key={kf.label}
+                    href={kf.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="term-chip"
+                  >
+                    {kf.label}
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
 
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }} role="group" aria-label="Protocol mode">

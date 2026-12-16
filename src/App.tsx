@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { audioEngine } from './core/audio';
+import { updateTabIdentity } from './core/favicon';
 import { matchSubsystemFromLocation, resolveAppPath, SUBSYSTEMS, SubsystemId } from './core/routes';
 import { SecretId } from './core/secrets';
 import { unifiedTicker } from './core/ticker';
@@ -7,52 +8,51 @@ import { useReducedMotion } from './core/useReducedMotion';
 import { EDUCATION, EXPERIENCE, PROFILE, PROJECTS } from './data/portfolio';
 import { BootOverlay } from './shell/BootOverlay';
 import { CommandPalette } from './shell/CommandPalette';
-import { DaemonPet } from './shell/DaemonPet';
 import { Dock } from './shell/Dock';
 import { KernelPanicOverlay } from './shell/KernelPanicOverlay';
 import { PlainSpecView } from './shell/PlainSpecView';
 import { SourceModal, SourceModalData } from './shell/SourceModal';
 import { TopBar } from './shell/TopBar';
 import { WindowFrame } from './shell/WindowFrame';
-import { BadgesWorld } from './environments/BadgesWorld';
-import { BoardingPassWorld } from './environments/BoardingPassWorld';
 import { HeroDesktop } from './environments/HeroDesktop';
+import { KernelEduWorld } from './environments/KernelEduWorld';
 import { KernelWorld } from './environments/KernelWorld';
-import { NotebookWorld } from './environments/NotebookWorld';
+import { ProdTmuxWorld } from './environments/ProdTmuxWorld';
+import { SshConnectWorld } from './environments/SshConnectWorld';
 import { TxSandboxWorld } from './environments/TxSandboxWorld';
 
 import heroSrc from './environments/HeroDesktop.tsx?raw';
-import notebookSrc from './environments/NotebookWorld.tsx?raw';
-import badgesSrc from './environments/BadgesWorld.tsx?raw';
+import eduSrc from './environments/KernelEduWorld.tsx?raw';
+import prodSrc from './environments/ProdTmuxWorld.tsx?raw';
 import txSandboxSrc from './environments/TxSandboxWorld.tsx?raw';
 import kernelSrc from './environments/KernelWorld.tsx?raw';
-import boardingSrc from './environments/BoardingPassWorld.tsx?raw';
+import sshSrc from './environments/SshConnectWorld.tsx?raw';
 
 const WORLD_SOURCES: Record<SubsystemId, SourceModalData> = {
   cluster_overview: {
-    title: 'terminal.app',
+    title: 'tty0.sys',
     filePath: 'src/environments/HeroDesktop.tsx',
     language: 'TypeScript / React',
-    caption: 'this is the actual file running the desktop hero right now.',
+    caption: 'this is the actual file running tty0 right now.',
     code: heroSrc,
     repoUrl: `${PROFILE.githubUrl}/portfolio`,
   },
   notebook: {
-    title: 'notebook.app',
-    filePath: 'src/environments/NotebookWorld.tsx',
+    title: 'dmesg_edu.log',
+    filePath: 'src/environments/KernelEduWorld.tsx',
     language: 'TypeScript / React',
-    caption: 'this is the actual file running the education notebook right now.',
-    code: notebookSrc,
+    caption: 'this is the actual file running the education ring-buffer right now.',
+    code: eduSrc,
   },
   badges: {
-    title: 'badges.app',
-    filePath: 'src/environments/BadgesWorld.tsx',
+    title: 'prod_cluster.tty',
+    filePath: 'src/environments/ProdTmuxWorld.tsx',
     language: 'TypeScript / React',
-    caption: 'this is the actual file running the production lanyards right now.',
-    code: badgesSrc,
+    caption: 'this is the actual file running the production tmux panes right now.',
+    code: prodSrc,
   },
   tx_sandbox: {
-    title: 'tx_sandbox.app',
+    title: 'tx_sandbox.ko',
     filePath: 'src/environments/TxSandboxWorld.tsx',
     language: 'TypeScript / React',
     caption: 'this is the actual file running the ShardLedger & PBFT sandbox right now.',
@@ -60,7 +60,7 @@ const WORLD_SOURCES: Record<SubsystemId, SourceModalData> = {
     repoUrl: `${PROFILE.githubUrl}/2pc-paxos-distributed-transaction-processing`,
   },
   sched_scope: {
-    title: 'kernel.app',
+    title: 'sched_scope.ko',
     filePath: 'src/environments/KernelWorld.tsx',
     language: 'TypeScript / React',
     caption: 'this is the actual file running the sched_ext & SecArch world right now.',
@@ -68,11 +68,11 @@ const WORLD_SOURCES: Record<SubsystemId, SourceModalData> = {
     repoUrl: `${PROFILE.githubUrl}/bounded-wakeup-scheduler`,
   },
   connect: {
-    title: 'boarding_pass.app',
-    filePath: 'src/environments/BoardingPassWorld.tsx',
+    title: 'ssh_connect.sh',
+    filePath: 'src/environments/SshConnectWorld.tsx',
     language: 'TypeScript / React',
-    caption: 'this is the actual file running the tearable boarding pass right now.',
-    code: boardingSrc,
+    caption: 'this is the actual file running the SSH & résumé handoff right now.',
+    code: sshSrc,
   },
 };
 
@@ -104,14 +104,6 @@ export function App() {
   const [emailCopied, setEmailCopied] = useState(false);
   const [liveAnnouncement, setLiveAnnouncement] = useState('');
   const [unlockedSecrets, setUnlockedSecrets] = useState<SecretId[]>([]);
-  const [interacted, setInteracted] = useState<Record<SubsystemId, boolean>>({
-    cluster_overview: false,
-    notebook: false,
-    badges: false,
-    tx_sandbox: false,
-    sched_scope: false,
-    connect: false,
-  });
 
   const sectionRefs = useRef<Record<SubsystemId, HTMLDivElement | null>>({
     cluster_overview: null,
@@ -126,14 +118,15 @@ export function App() {
     setUnlockedSecrets((prev) => (prev.includes(id) ? prev : [...prev, id]));
   }, []);
 
-  const markInteracted = useCallback((id: SubsystemId) => {
-    setInteracted((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
-  }, []);
-
   useEffect(() => {
     unifiedTicker.init(reducedMotion);
     return () => unifiedTicker.destroy();
   }, [reducedMotion]);
+
+  // Dynamic browser tab icon & title per active subsystem
+  useEffect(() => {
+    updateTabIdentity(activeSubsystem, plainSpec);
+  }, [activeSubsystem, plainSpec]);
 
   useEffect(() => {
     const initial = matchSubsystemFromLocation(window.location.pathname);
@@ -293,7 +286,6 @@ export function App() {
               <HeroDesktop
                 reducedMotion={reducedMotion}
                 onJump={navigateToSubsystem}
-                onPlainSpec={() => setPlainSpec(true)}
                 onTriggerPanic={() => {
                   unlockSecret('panic');
                   setPanicOpen(true);
@@ -312,13 +304,13 @@ export function App() {
             >
               <WindowFrame
                 id="notebook"
-                modulePath="notebook.app"
-                barBg="#f6f1e4"
-                barFg="#1d3f9c"
-                barLine="#d1301f"
+                modulePath="dmesg_edu.log"
+                barBg="#080a0d"
+                barFg="#38bdf8"
+                barLine="#2b323c"
                 onViewSource={() => setSourceModal(WORLD_SOURCES.notebook)}
               >
-                <NotebookWorld />
+                <KernelEduWorld />
               </WindowFrame>
             </div>
 
@@ -330,13 +322,13 @@ export function App() {
             >
               <WindowFrame
                 id="badges"
-                modulePath="badges.app"
-                barBg="#16140f"
-                barFg="#d9d4c7"
+                modulePath="prod_cluster.tty"
+                barBg="#12171e"
+                barFg="#38ffb0"
                 barLine="#000"
                 onViewSource={() => setSourceModal(WORLD_SOURCES.badges)}
               >
-                <BadgesWorld />
+                <ProdTmuxWorld />
               </WindowFrame>
             </div>
 
@@ -348,7 +340,7 @@ export function App() {
             >
               <WindowFrame
                 id="tx_sandbox"
-                modulePath="tx_sandbox.app"
+                modulePath="tx_sandbox.ko"
                 barBg="#ffb000"
                 barFg="#14110d"
                 barLine="#000"
@@ -358,7 +350,7 @@ export function App() {
                   mode={sandboxMode}
                   onModeChange={setSandboxMode}
                   onInspectSource={setSourceModal}
-                  onInteract={() => markInteracted('tx_sandbox')}
+                  onInteract={() => undefined}
                 />
               </WindowFrame>
             </div>
@@ -371,7 +363,7 @@ export function App() {
             >
               <WindowFrame
                 id="sched_scope"
-                modulePath="kernel.app"
+                modulePath="sched_scope.ko"
                 barBg="#161b22"
                 barFg="#39d353"
                 barLine="#000"
@@ -379,7 +371,7 @@ export function App() {
               >
                 <KernelWorld
                   onInspectSource={setSourceModal}
-                  onInteract={() => markInteracted('sched_scope')}
+                  onInteract={() => undefined}
                 />
               </WindowFrame>
             </div>
@@ -392,19 +384,18 @@ export function App() {
             >
               <WindowFrame
                 id="connect"
-                modulePath="boarding_pass.app"
-                barBg="#e8412c"
-                barFg="#ffffff"
+                modulePath="ssh_connect.sh"
+                barBg="#fb7185"
+                barFg="#0b0b0c"
                 barLine="#000"
                 onViewSource={() => setSourceModal(WORLD_SOURCES.connect)}
               >
-                <BoardingPassWorld
+                <SshConnectWorld
                   emailCopied={emailCopied}
                   onCopyEmail={handleCopyEmail}
                   onPlainSpec={() => setPlainSpec(true)}
-                  onTearStub={() => {
-                    unlockSecret('boarding');
-                    markInteracted('connect');
+                  onHandshake={() => {
+                    unlockSecret('handshake');
                     audioEngine.playTick('commit');
                   }}
                 />
@@ -444,14 +435,6 @@ export function App() {
         plainSpec={plainSpec}
         onSelectSubsystem={navigateToSubsystem}
       />
-
-      {!plainSpec && (
-        <DaemonPet
-          activeSubsystem={activeSubsystem}
-          interacted={interacted}
-          onJump={navigateToSubsystem}
-        />
-      )}
 
       <CommandPalette
         open={paletteOpen}

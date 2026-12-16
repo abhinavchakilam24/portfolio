@@ -1,4 +1,5 @@
-import { ExternalLink, Printer } from 'lucide-react';
+import { Download, ExternalLink, Printer } from 'lucide-react';
+import { resolveAppPath } from '../core/routes';
 import { EDUCATION, EXPERIENCE, PROFILE, PROJECTS } from '../data/portfolio';
 
 interface PlainSpecViewProps {
@@ -40,6 +41,15 @@ export function PlainSpecView({ onExitPlainSpec }: PlainSpecViewProps) {
           </div>
 
           <div className="no-print" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            <a
+              href={resolveAppPath(PROFILE.resumeUrl)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="neo-btn neo-btn--amber"
+            >
+              <Download size={14} aria-hidden="true" />
+              <span>Original Résumé PDF</span>
+            </a>
             <button type="button" className="neo-btn neo-btn--dark" onClick={() => window.print()}>
               <Printer size={14} aria-hidden="true" />
               <span>Print / Save PDF</span>

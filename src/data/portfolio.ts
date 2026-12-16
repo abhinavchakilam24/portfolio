@@ -29,6 +29,81 @@ export interface ProjectMeta {
   summary: string;
 }
 
+export interface ProofRepo {
+  id: string;
+  name: string;
+  language: string;
+  summary: string;
+  repoUrl: string;
+  keyFiles: Array<{ label: string; url: string }>;
+}
+
+export const PROOF_REPOS: ProofRepo[] = [
+  {
+    id: 'shardledger',
+    name: '2pc-paxos-distributed-transaction-processing',
+    language: 'Java 21 · gRPC',
+    summary: '9-node Multi-Paxos + 2PC sharded store with MapDB WAL & offline resharding',
+    repoUrl: 'https://github.com/abhinavchakilam24/2pc-paxos-distributed-transaction-processing',
+    keyFiles: [
+      {
+        label: 'TwoPcManager.java',
+        url: 'https://github.com/abhinavchakilam24/2pc-paxos-distributed-transaction-processing/blob/main/paxos/node/src/main/java/org/paxos/node/TwoPcManager.java',
+      },
+      {
+        label: 'NodeState.java',
+        url: 'https://github.com/abhinavchakilam24/2pc-paxos-distributed-transaction-processing/blob/main/paxos/node/src/main/java/org/paxos/node/NodeState.java',
+      },
+      {
+        label: 'ReshardPlanner.java',
+        url: 'https://github.com/abhinavchakilam24/2pc-paxos-distributed-transaction-processing/blob/main/paxos/client/src/main/java/org/paxos/client/ReshardPlanner.java',
+      },
+    ],
+  },
+  {
+    id: 'pbft',
+    name: 'byzantine-fault-tolerant-transaction-processing',
+    language: 'Java 21 · gRPC',
+    summary: '7-replica collector-star PBFT with view changes, checkpoints & SmallBank',
+    repoUrl: 'https://github.com/abhinavchakilam24/byzantine-fault-tolerant-transaction-processing',
+    keyFiles: [
+      {
+        label: 'Node.java',
+        url: 'https://github.com/abhinavchakilam24/byzantine-fault-tolerant-transaction-processing/blob/main/pbft/src/main/java/org/example/server/Node.java',
+      },
+      {
+        label: 'pbft.proto',
+        url: 'https://github.com/abhinavchakilam24/byzantine-fault-tolerant-transaction-processing/blob/main/pbft/src/main/proto/pbft.proto',
+      },
+    ],
+  },
+  {
+    id: 'bwb',
+    name: 'bounded-wakeup-scheduler',
+    language: 'C · eBPF · sched_ext',
+    summary: 'Linux sched_ext scheduler balancing wakeup latency and CPU fairness',
+    repoUrl: 'https://github.com/abhinavchakilam24/bounded-wakeup-scheduler',
+    keyFiles: [
+      {
+        label: 'bwb_policy.h',
+        url: 'https://github.com/abhinavchakilam24/bounded-wakeup-scheduler/blob/main/include/bwb_policy.h',
+      },
+      {
+        label: 'bwb.bpf.c',
+        url: 'https://github.com/abhinavchakilam24/bounded-wakeup-scheduler/blob/main/src/bwb.bpf.c',
+      },
+    ],
+  },
+  {
+    id: 'learnflow',
+    name: 'learn-flow',
+    language: 'Inference Exploration',
+    summary: 'Self-hosted model inference & systems experimentation',
+    repoUrl: 'https://github.com/abhinavchakilam24/learn-flow',
+    keyFiles: [],
+  },
+];
+
 export const PROFILE = {
   name: 'Abhinav Chakilam',
   handle: 'chakilam.sys',
