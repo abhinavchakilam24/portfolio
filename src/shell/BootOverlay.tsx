@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Terminal } from 'lucide-react';
 
 interface BootOverlayProps {
   reducedMotion: boolean;
@@ -7,16 +6,19 @@ interface BootOverlayProps {
   onPlainSpec: () => void;
 }
 
-const BOOT_LINES = [
-  { subsystem: 'sched_ext', msg: 'attaching bounded_wakeup_boost policy (slice=4ms, budget=20ms/100ms)' },
-  { subsystem: 'paxos[0..2]', msg: '9-node shard quorum initialized (Multi-Paxos + 2PC coordinator)' },
-  { subsystem: 'pbft[0..6]', msg: '7-replica BFT keyring loaded (f=2, 2f+1=5 quorum)' },
-  { subsystem: 'secarch', msg: 'Stony Brook FSL archival integrity overview mounted' },
-  { subsystem: 'control_plane', msg: 'chakilam.sys workstation online' },
+const BIOS_LINES = [
+  'CHAKILAM_OS BIOS v4.2.0   (c) 2026 abhinav chakilam.',
+  'cpu0: sched_ext @ 4ms slice        mem: 65536K ... 65536K OK',
+  '',
+  'detecting hardware',
+  '  [ ok ] paxos_shards ............. 9 nodes across 3 clusters',
+  '  [ ok ] pbft_quorum .............. 7 replicas, f=2 armed',
+  '  [ ok ] secarch_vault ............ conceptual 3-node erasure',
+  '  [ ok ] sleep_scheduler .......... starved (working as intended)',
 ];
 
 export function BootOverlay({ reducedMotion, onComplete, onPlainSpec }: BootOverlayProps) {
-  const [visibleCount, setVisibleCount] = useState<number>(reducedMotion ? BOOT_LINES.length : 1);
+  const [count, setCount] = useState(reducedMotion ? BIOS_LINES.length : 2);
   const [exiting, setExiting] = useState(false);
 
   const dismiss = () => {
@@ -35,31 +37,27 @@ export function BootOverlay({ reducedMotion, onComplete, onPlainSpec }: BootOver
       return;
     }
 
-    const lineTimer = window.setInterval(() => {
-      setVisibleCount((prev) => {
-        if (prev >= BOOT_LINES.length) {
-          window.clearInterval(lineTimer);
-          return prev;
+    const stepTimer = window.setInterval(() => {
+      setCount((c) => {
+        if (c >= BIOS_LINES.length) {
+          window.clearInterval(stepTimer);
+          return c;
         }
-        return prev + 1;
+        return c + 1;
       });
-    }, 180);
+    }, 150);
 
-    const autoTimer = window.setTimeout(() => {
-      setExiting(true);
-      window.setTimeout(onComplete, 320);
-    }, 1350);
+    const autoTimer = window.setTimeout(dismiss, 1450);
 
-    const onKeyDown = (e: KeyboardEvent) => {
+    const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Tab' || e.key === 'Shift' || e.key === 'Meta' || e.key === 'Control') return;
       dismiss();
     };
-
-    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keydown', onKey);
     return () => {
-      window.clearInterval(lineTimer);
+      window.clearInterval(stepTimer);
       window.clearTimeout(autoTimer);
-      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keydown', onKey);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reducedMotion]);
@@ -73,48 +71,52 @@ export function BootOverlay({ reducedMotion, onComplete, onPlainSpec }: BootOver
       aria-modal="true"
       aria-label="System boot sequence"
     >
-      <div className="boot-card">
-        <div className="boot-card__head">
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-            <Terminal size={15} aria-hidden="true" />
-            <span translate="no">chakilam.sys :: kernel-to-cluster init</span>
-          </span>
-          <span className="tabular" style={{ color: 'var(--ink-muted)', fontSize: '0.76rem' }}>
-            v2026.12
-          </span>
-        </div>
-
-        <ul className="boot-card__lines" aria-live="polite">
-          {BOOT_LINES.slice(0, visibleCount).map((entry) => (
-            <li key={entry.subsystem} className="boot-card__line">
-              <span className="boot-card__ok">[ ok ]</span>
-              <span translate="no" style={{ color: 'var(--signal-cyan)', minWidth: 108 }}>
-                {entry.subsystem}
-              </span>
-              <span>{entry.msg}</span>
-            </li>
-          ))}
-        </ul>
-
-        <div className="boot-card__actions">
-          <span style={{ color: 'var(--ink-muted)', fontSize: '0.76rem' }}>
-            Press any key to skip…
-          </span>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button
-              type="button"
-              className="sys-btn"
-              onClick={() => {
-                onPlainSpec();
-                dismiss();
-              }}
-            >
-              Plain Spec Mode
-            </button>
-            <button type="button" className="sys-btn sys-btn--primary" onClick={dismiss}>
-              Skip to Console
-            </button>
+      <div className="boot-lines" aria-live="polite">
+        {BIOS_LINES.slice(0, count).map((line, i) => (
+          <div
+            key={i}
+            style={{
+              minHeight: 20,
+              color: line.includes('[ ok ]')
+                ? 'var(--green)'
+                : i === 0
+                  ? 'var(--cyan)'
+                  : 'var(--ink-soft)',
+            }}
+          >
+            {line}
           </div>
+        ))}
+      </div>
+
+      <div
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 12,
+          paddingTop: 16,
+          borderTop: '1px dashed #2b261d',
+        }}
+      >
+        <span style={{ color: 'var(--ink-muted)', fontSize: 12 }}>
+          press any key to skip. nobody reads kernel logs anyway.
+        </span>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button
+            type="button"
+            className="neo-btn neo-btn--dark"
+            onClick={() => {
+              onPlainSpec();
+              dismiss();
+            }}
+          >
+            Plain Spec
+          </button>
+          <button type="button" className="neo-btn neo-btn--cyan" onClick={dismiss}>
+            Skip to Console
+          </button>
         </div>
       </div>
     </div>

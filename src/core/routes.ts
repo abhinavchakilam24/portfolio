@@ -1,8 +1,9 @@
 export type SubsystemId =
   | 'cluster_overview'
+  | 'notebook'
+  | 'badges'
   | 'tx_sandbox'
   | 'sched_scope'
-  | 'prod_ledger'
   | 'connect';
 
 export interface SubsystemRoute {
@@ -12,54 +13,70 @@ export interface SubsystemRoute {
   shortLabel: string;
   path: string;
   shortcut: string;
+  color: string;
   description: string;
 }
 
 export const SUBSYSTEMS: SubsystemRoute[] = [
   {
     id: 'cluster_overview',
-    moduleName: 'cluster_overview.sys',
-    label: 'Overview',
-    shortLabel: 'Overview',
+    moduleName: 'terminal.app',
+    label: 'Terminal & Hero',
+    shortLabel: 'terminal',
     path: '/',
     shortcut: '1',
-    description: 'System identity, core engineering pitch, and 3D shard-to-kernel topology',
+    color: '#22d3ee',
+    description: 'open desktop, cli terminal, sticky note, and 3d consensus core',
+  },
+  {
+    id: 'notebook',
+    moduleName: 'notebook.app',
+    label: 'Education',
+    shortLabel: 'notebook',
+    path: '/education',
+    shortcut: '2',
+    color: '#ff7a59',
+    description: 'stony brook ms cs, griet btech, aws cert, and timeline',
+  },
+  {
+    id: 'badges',
+    moduleName: 'badges.app',
+    label: 'Experience',
+    shortLabel: 'badges',
+    path: '/experience',
+    shortcut: '3',
+    color: '#38ffb0',
+    description: 'amazon payments & broadridge flippable work badges',
   },
   {
     id: 'tx_sandbox',
-    moduleName: 'tx_sandbox.sys',
+    moduleName: 'tx_sandbox.app',
     label: 'Tx Sandbox',
-    shortLabel: 'Tx Sandbox',
+    shortLabel: 'sandbox',
     path: '/transactions',
-    shortcut: '2',
-    description: 'Interactive ShardLedger (Multi-Paxos + 2PC) and PBFT fault-injection sandbox',
+    shortcut: '4',
+    color: '#ffb000',
+    description: 'break shardledger (multi-paxos + 2pc) or 7-node pbft',
   },
   {
     id: 'sched_scope',
-    moduleName: 'sched_scope.ko',
-    label: 'Kernel & Storage',
-    shortLabel: 'Kernel',
+    moduleName: 'kernel.app',
+    label: 'Kernel & Vault',
+    shortLabel: 'kernel',
     path: '/kernel-storage',
-    shortcut: '3',
-    description: 'Bounded Wakeup Boosting (sched_ext) analyzer & SecArch integrity probe',
-  },
-  {
-    id: 'prod_ledger',
-    moduleName: 'prod_ledger.log',
-    label: 'Experience',
-    shortLabel: 'Prod',
-    path: '/experience',
-    shortcut: '4',
-    description: 'Production engineering delivery at Amazon Payments and Broadridge',
+    shortcut: '5',
+    color: '#39d353',
+    description: 'sched_ext bounded wakeup boosting & secarch vault',
   },
   {
     id: 'connect',
-    moduleName: 'connect.sh',
-    label: 'Console & Connect',
-    shortLabel: 'Connect',
+    moduleName: 'boarding_pass.app',
+    label: 'Contact',
+    shortLabel: 'contact',
     path: '/connect',
-    shortcut: '5',
-    description: 'Interactive CLI console, education, and direct contact handoff',
+    shortcut: '6',
+    color: '#e8412c',
+    description: 'tearable boarding pass, email, github, and print spec',
   },
 ];
 

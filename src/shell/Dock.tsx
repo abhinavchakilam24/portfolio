@@ -1,4 +1,4 @@
-import { Cpu, GitBranch, Layers, Server, Terminal } from 'lucide-react';
+import { BookOpen, Cpu, GitBranch, IdCard, Terminal, Ticket } from 'lucide-react';
 import { resolveAppPath, SUBSYSTEMS, SubsystemId } from '../core/routes';
 
 interface DockProps {
@@ -7,18 +7,19 @@ interface DockProps {
   onSelectSubsystem: (id: SubsystemId) => void;
 }
 
-const ICONS: Record<SubsystemId, typeof Cpu> = {
-  cluster_overview: Layers,
+const ICONS: Record<SubsystemId, typeof Terminal> = {
+  cluster_overview: Terminal,
+  notebook: BookOpen,
+  badges: IdCard,
   tx_sandbox: GitBranch,
   sched_scope: Cpu,
-  prod_ledger: Server,
-  connect: Terminal,
+  connect: Ticket,
 };
 
 export function Dock({ activeSubsystem, plainSpec, onSelectSubsystem }: DockProps) {
   return (
-    <div className="dock-wrap no-print">
-      <nav className="dock" aria-label="Subsystems">
+    <div className="dock no-print">
+      <nav className="dock-row" aria-label="Subsystems">
         {SUBSYSTEMS.map((item) => {
           const Icon = ICONS[item.id];
           const isCurrent = !plainSpec && activeSubsystem === item.id;
@@ -26,7 +27,9 @@ export function Dock({ activeSubsystem, plainSpec, onSelectSubsystem }: DockProp
             <a
               key={item.id}
               href={resolveAppPath(item.path)}
-              className="dock__item"
+              className="dock-item"
+              style={{ ['--c' as string]: item.color }}
+              aria-label={item.label}
               aria-current={isCurrent ? 'page' : undefined}
               onClick={(e) => {
                 if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -34,11 +37,8 @@ export function Dock({ activeSubsystem, plainSpec, onSelectSubsystem }: DockProp
                 onSelectSubsystem(item.id);
               }}
             >
-              <Icon size={15} aria-hidden="true" />
-              <span>{item.shortLabel}</span>
-              <span className="dock__kbd" aria-hidden="true">
-                {item.shortcut}
-              </span>
+              <Icon size={20} strokeWidth={2.3} aria-hidden="true" />
+              <span className="dock-tip">{item.moduleName}</span>
             </a>
           );
         })}

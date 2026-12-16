@@ -7,47 +7,48 @@ interface PlainSpecViewProps {
 
 export function PlainSpecView({ onExitPlainSpec }: PlainSpecViewProps) {
   return (
-    <article className="plain-spec" aria-label="Plain Spec Mode">
-      <header className="plain-spec__header">
-        <div>
-          <h1 style={{ fontSize: 'clamp(1.6rem, 3vw, 2.2rem)' }}>{PROFILE.name}</h1>
-          <p style={{ color: 'var(--signal-cyan)', marginTop: 4 }}>{PROFILE.headline}</p>
-          <p style={{ color: 'var(--ink-muted)', marginTop: 8, fontSize: '0.92rem' }}>
-            {PROFILE.location} ·{' '}
-            <a href={`mailto:${PROFILE.email}`} style={{ textDecoration: 'underline' }}>
-              {PROFILE.email}
-            </a>{' '}
-            ·{' '}
-            <a
-              href={PROFILE.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ textDecoration: 'underline' }}
-            >
-              GitHub
-            </a>{' '}
-            ·{' '}
-            <a
-              href={PROFILE.linkedinUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ textDecoration: 'underline' }}
-            >
-              LinkedIn
-            </a>
-          </p>
-        </div>
+    <div className="plain-spec-wrap">
+      <article className="plain-spec" aria-label="Plain Spec Mode">
+        <header className="plain-spec__header">
+          <div>
+            <h1 style={{ fontSize: 'clamp(1.6rem, 3vw, 2.2rem)' }}>{PROFILE.name}</h1>
+            <p style={{ color: 'var(--cyan)', marginTop: 4 }}>{PROFILE.headline}</p>
+            <p style={{ color: 'var(--ink-muted)', marginTop: 8, fontSize: 13 }}>
+              {PROFILE.location} ·{' '}
+              <a href={`mailto:${PROFILE.email}`} style={{ textDecoration: 'underline' }}>
+                {PROFILE.email}
+              </a>{' '}
+              ·{' '}
+              <a
+                href={PROFILE.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ textDecoration: 'underline' }}
+              >
+                GitHub
+              </a>{' '}
+              ·{' '}
+              <a
+                href={PROFILE.linkedinUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ textDecoration: 'underline' }}
+              >
+                LinkedIn
+              </a>
+            </p>
+          </div>
 
-        <div className="no-print" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-          <button type="button" className="sys-btn" onClick={() => window.print()}>
-            <Printer size={14} aria-hidden="true" />
-            <span>Print / Save PDF</span>
-          </button>
-          <button type="button" className="sys-btn sys-btn--primary" onClick={onExitPlainSpec}>
-            Return to Interactive Console
-          </button>
-        </div>
-      </header>
+          <div className="no-print" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            <button type="button" className="neo-btn neo-btn--dark" onClick={() => window.print()}>
+              <Printer size={14} aria-hidden="true" />
+              <span>Print / Save PDF</span>
+            </button>
+            <button type="button" className="neo-btn neo-btn--cyan" onClick={onExitPlainSpec}>
+              Return to Interactive Console
+            </button>
+          </div>
+        </header>
 
       <section className="plain-spec__section">
         <h2 style={{ fontSize: '1.15rem' }}>Summary</h2>
@@ -154,10 +155,11 @@ export function PlainSpecView({ onExitPlainSpec }: PlainSpecViewProps) {
             </p>
           </div>
         ))}
-        <p style={{ color: 'var(--signal-emerald)', fontSize: '0.9rem' }}>
+        <p style={{ color: 'var(--green)', fontSize: 13 }}>
           Certification: {PROFILE.certification}
         </p>
       </section>
-    </article>
+      </article>
+    </div>
   );
 }

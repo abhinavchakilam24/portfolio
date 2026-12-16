@@ -33,6 +33,8 @@ export function SourceModal({ source, onClose }: SourceModalProps) {
 
   if (!source) return null;
 
+  const lines = source.code.split('\n');
+
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(source.code);
@@ -45,7 +47,7 @@ export function SourceModal({ source, onClose }: SourceModalProps) {
 
   return (
     <div
-      className="modal-backdrop"
+      className="viewsrc"
       role="dialog"
       aria-modal="true"
       aria-label={`Source code: ${source.title}`}
@@ -53,61 +55,54 @@ export function SourceModal({ source, onClose }: SourceModalProps) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="source-modal">
-        <div className="source-modal__head">
+      <div className="viewsrc__card">
+        <div className="viewsrc__head">
           <div style={{ minWidth: 0 }}>
-            <div className="mono" style={{ fontSize: '0.84rem', color: 'var(--signal-cyan)' }}>
-              {source.title}
-            </div>
-            <div
-              className="mono"
-              style={{ fontSize: '0.74rem', color: 'var(--ink-muted)', wordBreak: 'break-all' }}
-            >
+            <div style={{ color: 'var(--cyan)', fontWeight: 700 }}>{source.title}</div>
+            <div style={{ fontSize: 11, color: 'var(--ink-muted)', wordBreak: 'break-all' }}>
               {source.filePath} · {source.language}
             </div>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-            <button type="button" className="sys-btn" onClick={handleCopy}>
-              {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
-              <span>{copied ? 'Copied' : 'Copy'}</span>
+            <button type="button" className="neo-btn neo-btn--dark" onClick={handleCopy}>
+              {copied ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
+              <span>{copied ? 'copied' : 'copy'}</span>
             </button>
             {source.repoUrl && (
               <a
                 href={source.repoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="sys-btn sys-btn--primary"
+                className="neo-btn neo-btn--cyan"
               >
-                <ExternalLink size={14} aria-hidden="true" />
-                <span>Repo</span>
+                <ExternalLink size={13} aria-hidden="true" />
+                <span>repo</span>
               </a>
             )}
             <button
               type="button"
-              className="sys-btn"
+              className="neo-btn neo-btn--dark"
               aria-label="Close source viewer"
               onClick={onClose}
             >
-              <X size={15} aria-hidden="true" />
+              <X size={14} aria-hidden="true" />
             </button>
           </div>
         </div>
 
-        <div
-          style={{
-            padding: '10px 16px',
-            borderBottom: '1px solid var(--rule-hairline)',
-            fontSize: '0.84rem',
-            color: 'var(--ink-secondary)',
-          }}
-        >
-          {source.caption}
+        <div className="viewsrc-note">
+          // {source.caption} ({lines.length} lines)
         </div>
 
-        <pre className="source-modal__pre">
-          <code>{source.code}</code>
-        </pre>
+        <div className="viewsrc__scroll">
+          {lines.map((line, i) => (
+            <div key={i} className="viewsrc__line">
+              <span className="viewsrc__ln">{i + 1}</span>
+              <span style={{ whiteSpace: 'pre' }}>{line || ' '}</span>
+            </div>
+          ))}
+        </div>
 
         <span className="sr-only" aria-live="polite">
           {copied ? 'Source snippet copied to clipboard' : ''}

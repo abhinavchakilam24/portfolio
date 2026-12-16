@@ -1,49 +1,28 @@
 :root {
   color-scheme: dark;
 
-  /* Hardware chassis & recessed telemetry surfaces */
-  --bg-chassis: #0B0E12;
-  --bg-panel: #12171E;
-  --bg-panel-elevated: #171E27;
-  --bg-recessed: #080A0D;
-  --bg-glass: rgba(14, 18, 24, 0.86);
+  /* Core OS canvas & neo-brutalist ink */
+  --bg: #0b0b0c;
+  --desk: #14110d;
+  --ink: #f2ecdf;
+  --ink-soft: #c9c1ad;
+  --ink-muted: #8c8574;
 
-  /* Ink hierarchy */
-  --ink-primary: #EDF1F5;
-  --ink-secondary: #C5D0DE;
-  --ink-muted: #8E9BAE;
-  --ink-dim: #627084;
+  /* Systems telemetry accents */
+  --cyan: #22d3ee;
+  --green: #39d353;
+  --amber: #ffb000;
+  --coral: #ff4d4d;
+  --mint: #38ffb0;
 
-  /* Precision hairline rules */
-  --rule-hairline: rgba(237, 241, 245, 0.10);
-  --rule-strong: rgba(237, 241, 245, 0.22);
+  /* Fonts */
+  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --hand: 'Caveat', cursive;
+  --display: 'Archivo Black', 'JetBrains Mono', sans-serif;
 
-  /* Logic-analyzer signal channels */
-  --signal-cyan: #22D3EE;
-  --signal-cyan-soft: rgba(34, 211, 238, 0.12);
-  --signal-emerald: #34D399;
-  --signal-emerald-soft: rgba(52, 211, 153, 0.12);
-  --signal-amber: #F59E0B;
-  --signal-amber-soft: rgba(245, 158, 11, 0.12);
-  --signal-coral: #FB7185;
-  --signal-coral-soft: rgba(251, 113, 133, 0.12);
-
-  /* Self-hosted typography */
-  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-
-  /* Radii & Spacing */
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-pill: 999px;
-
-  /* Emil Kowalski custom easings */
+  /* Chrome & easings */
+  --menu-h: 30px;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-
-  /* Chrome heights */
-  --topbar-height: 48px;
-  --dock-clearance: 92px;
 }

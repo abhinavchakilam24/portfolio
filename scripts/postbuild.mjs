@@ -13,28 +13,32 @@ const baseHtml = fs.readFileSync(indexPath, 'utf8');
 
 const ROUTE_META = [
   {
+    route: 'education',
+    title: 'notebook.app — Education | Abhinav Chakilam',
+    description: 'MS Computer Science at Stony Brook University, GRIET BTech, and AWS SAA certification.',
+  },
+  {
     route: 'transactions',
-    title: 'tx_sandbox.sys — ShardLedger & PBFT | Abhinav Chakilam',
+    title: 'tx_sandbox.app — ShardLedger & PBFT | Abhinav Chakilam',
     description:
       'Interactive deterministic browser simulation of ShardLedger (Multi-Paxos + 2PC) and 7-replica PBFT with fault injection and WAL rollback.',
   },
   {
     route: 'kernel-storage',
-    title: 'sched_scope.ko — Linux sched_ext & SecArch | Abhinav Chakilam',
+    title: 'kernel.app — Linux sched_ext & SecArch | Abhinav Chakilam',
     description:
       'Bounded Wakeup Boosting (C/eBPF sched_ext) scheduling analyzer and Stony Brook FSL archival integrity conceptual probe.',
   },
   {
     route: 'experience',
-    title: 'prod_ledger.log — Production Engineering | Abhinav Chakilam',
+    title: 'badges.app — Production Engineering | Abhinav Chakilam',
     description:
       'Production systems delivery across Amazon Payments (SageMaker, DynamoDB, Redshift, Argo) and Broadridge (Java, Kafka, 40 TB AWS S3 migration).',
   },
   {
     route: 'connect',
-    title: 'connect.sh — Console, Education & Contact | Abhinav Chakilam',
-    description:
-      'Interactive systems terminal, Stony Brook MS CS education, AWS certification, and direct contact handoff.',
+    title: 'boarding_pass.app — Contact & Plain Spec | Abhinav Chakilam',
+    description: 'Tearable boarding pass contact handoff, email, GitHub, and LinkedIn.',
   },
 ];
 

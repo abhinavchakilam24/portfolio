@@ -1,11 +1,11 @@
-import { ReactNode } from 'react';
-import { Code2 } from 'lucide-react';
+import { CSSProperties, ReactNode } from 'react';
 
 interface WindowFrameProps {
   id: string;
   modulePath: string;
-  active?: boolean;
-  badge?: string;
+  barBg?: string;
+  barFg?: string;
+  barLine?: string;
   onViewSource: () => void;
   children: ReactNode;
 }
@@ -13,49 +13,38 @@ interface WindowFrameProps {
 export function WindowFrame({
   id,
   modulePath,
-  active = false,
-  badge,
+  barBg = '#f2ecdf',
+  barFg = '#14110d',
+  barLine = '#000',
   onViewSource,
   children,
 }: WindowFrameProps) {
+  const vars = {
+    '--bar-bg': barBg,
+    '--bar-fg': barFg,
+    '--bar-line': barLine,
+  } as CSSProperties;
+
   return (
-    <section id={id} className="sys-window" aria-label={modulePath}>
-      <div className="sys-window__bar">
-        <div className="sys-window__bar-left">
-          <span className="sys-window__lights" aria-hidden="true">
-            <span className={`sys-window__light${active ? ' sys-window__light--active' : ''}`} />
-            <span className="sys-window__light" />
-            <span className="sys-window__light" />
+    <section id={id} className="win" style={vars} aria-label={modulePath}>
+      <div className="win-bar">
+        <div className="win-bar__left">
+          <span className="win-dots" aria-hidden="true">
+            <span className="win-dot" />
+            <span className="win-dot" />
+            <span className="win-dot" />
           </span>
-          <span className="sys-window__path" translate="no">
-            ~/chakilam.sys/{modulePath}
+          <span className="win-title" translate="no">
+            ~/chakilam_os/{modulePath}
           </span>
         </div>
 
-        <div className="sys-window__bar-actions">
-          {badge && (
-            <span
-              className="mono sys-window__badge"
-              style={{
-                fontSize: '0.72rem',
-                color: 'var(--ink-muted)',
-              }}
-            >
-              {badge}
-            </span>
-          )}
-          <button
-            type="button"
-            className="sys-window__source-btn"
-            onClick={onViewSource}
-          >
-            <Code2 size={13} aria-hidden="true" />
-            <span>view source</span>
-          </button>
-        </div>
+        <button type="button" className="win-src-btn" onClick={onViewSource}>
+          &lt;/&gt; view source
+        </button>
       </div>
 
-      <div className="sys-window__body">{children}</div>
+      <div className="win-body">{children}</div>
     </section>
   );
 }

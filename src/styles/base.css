@@ -5,14 +5,14 @@
 }
 
 html {
-  background-color: var(--bg-chassis);
-  color: var(--ink-primary);
-  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 14px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  text-size-adjust: 100%;
-  scroll-padding-top: calc(var(--topbar-height) + 20px);
+  scroll-padding-top: calc(var(--menu-h) + 12px);
 }
 
 @media (pointer: fine) {
@@ -24,26 +24,13 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background-color: var(--bg-chassis);
-  background-image:
-    linear-gradient(to right, rgba(237, 241, 245, 0.025) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(237, 241, 245, 0.025) 1px, transparent 1px);
-  background-size: 32px 32px;
-  color: var(--ink-primary);
+  background: var(--bg);
+  color: var(--ink);
   overflow-x: clip;
 }
 
-h1, h2, h3, h4 {
+h1, h2, h3, h4, p {
   margin: 0;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
-
-p {
-  margin: 0;
-  max-width: 68ch;
-  text-wrap: pretty;
 }
 
 a {
@@ -52,8 +39,7 @@ a {
 }
 
 button,
-input,
-select {
+input {
   font: inherit;
   color: inherit;
 }
@@ -64,110 +50,30 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 
-code,
-pre,
-.mono {
-  font-family: var(--font-mono);
-}
-
 .tabular {
   font-variant-numeric: tabular-nums;
 }
 
-/* Visible keyboard focus ring on all interactive controls */
 :focus-visible {
-  outline: 2px solid var(--signal-cyan);
+  outline: 2px solid var(--cyan);
   outline-offset: 2px;
 }
 
-/* Skip link for keyboard and screen-reader users */
 .skip-link {
   position: fixed;
   top: -100px;
-  left: 16px;
-  z-index: 200;
-  padding: 10px 14px;
-  background: var(--bg-panel-elevated);
-  border: 1px solid var(--signal-cyan);
-  border-radius: var(--radius-sm);
-  color: var(--ink-primary);
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-  transition: transform 150ms var(--ease-out);
+  left: 12px;
+  z-index: 220;
+  padding: 8px 12px;
+  background: var(--bg);
+  border: 2px solid var(--cyan);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12px;
 }
 
 .skip-link:focus {
-  top: 12px;
-}
-
-/* Shared tactile button primitives */
-.sys-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 36px;
-  padding: 6px 12px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--rule-strong);
-  background: var(--bg-panel);
-  color: var(--ink-primary);
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  line-height: 1.2;
-  transition:
-    transform 140ms var(--ease-out),
-    background-color 160ms var(--ease-out),
-    border-color 160ms var(--ease-out),
-    color 160ms var(--ease-out);
-}
-
-.sys-btn:active {
-  transform: scale(0.97);
-}
-
-.sys-btn--primary {
-  background: var(--signal-cyan-soft);
-  border-color: rgba(34, 211, 238, 0.55);
-  color: var(--signal-cyan);
-}
-
-.sys-btn--emerald {
-  background: var(--signal-emerald-soft);
-  border-color: rgba(52, 211, 153, 0.5);
-  color: var(--signal-emerald);
-}
-
-.sys-btn--amber {
-  background: var(--signal-amber-soft);
-  border-color: rgba(245, 158, 11, 0.5);
-  color: var(--signal-amber);
-}
-
-.sys-btn--coral {
-  background: var(--signal-coral-soft);
-  border-color: rgba(251, 113, 133, 0.55);
-  color: var(--signal-coral);
-}
-
-.sys-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .sys-btn:not(:disabled):hover {
-    background: var(--bg-panel-elevated);
-    border-color: var(--ink-muted);
-  }
-  .sys-btn--primary:not(:disabled):hover {
-    background: rgba(34, 211, 238, 0.20);
-    border-color: var(--signal-cyan);
-  }
-  .sys-btn--coral:not(:disabled):hover {
-    background: rgba(251, 113, 133, 0.20);
-    border-color: var(--signal-coral);
-  }
+  top: 8px;
 }
 
 .sr-only {

@@ -124,7 +124,7 @@ export function CommandPalette({
 
   return (
     <div
-      className="modal-backdrop"
+      className="palette-backdrop"
       role="dialog"
       aria-modal="true"
       aria-label="Command Palette"
@@ -151,7 +151,7 @@ export function CommandPalette({
     >
       <div className="palette">
         <div className="palette__input-row">
-          <Search size={16} aria-hidden="true" style={{ color: 'var(--ink-muted)' }} />
+          <Search size={15} aria-hidden="true" style={{ color: 'var(--ink-muted)' }} />
           <label htmlFor="cmd-palette-input" className="sr-only">
             Filter commands and subsystems
           </label>
@@ -160,7 +160,7 @@ export function CommandPalette({
             id="cmd-palette-input"
             type="text"
             className="palette__input"
-            placeholder="Jump to subsystem, protocol, or action…"
+            placeholder="Jump to world, protocol, or command…"
             spellCheck={false}
             autoComplete="off"
             value={query}
@@ -169,15 +169,15 @@ export function CommandPalette({
               setSelectedIndex(0);
             }}
           />
-          <button type="button" className="sys-btn" onClick={onClose} style={{ minHeight: 28 }}>
+          <button type="button" className="neo-btn neo-btn--dark" onClick={onClose} style={{ padding: '2px 8px', fontSize: 11 }}>
             Esc
           </button>
         </div>
 
         <ul className="palette__list" role="listbox" aria-label="Available commands">
           {filtered.length === 0 ? (
-            <li style={{ padding: '14px 12px', color: 'var(--ink-muted)', fontSize: '0.84rem' }}>
-              No matching command. Try “pbft”, “shardledger”, “spec”, or “kernel”.
+            <li style={{ padding: '12px', color: 'var(--ink-muted)', fontSize: 12 }}>
+              no match. try “pbft”, “shardledger”, “spec”, or “kernel”.
             </li>
           ) : (
             filtered.map((action, idx) => (
@@ -191,10 +191,8 @@ export function CommandPalette({
                   onMouseEnter={() => setSelectedIndex(idx)}
                   onClick={action.run}
                 >
-                  <div style={{ minWidth: 0 }}>
-                    <div className="palette__item-title">{action.title}</div>
-                    <div className="palette__item-sub">{action.subtitle}</div>
-                  </div>
+                  <div style={{ fontWeight: 700, fontSize: 12.5, color: 'var(--ink)' }}>{action.title}</div>
+                  <div style={{ fontSize: 11, color: 'var(--ink-muted)' }}>{action.subtitle}</div>
                 </button>
               </li>
             ))

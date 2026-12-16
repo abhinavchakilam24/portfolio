@@ -1,66 +1,78 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { audioEngine } from './core/audio';
 import { matchSubsystemFromLocation, resolveAppPath, SUBSYSTEMS, SubsystemId } from './core/routes';
+import { SecretId } from './core/secrets';
 import { unifiedTicker } from './core/ticker';
 import { useReducedMotion } from './core/useReducedMotion';
 import { EDUCATION, EXPERIENCE, PROFILE, PROJECTS } from './data/portfolio';
 import { BootOverlay } from './shell/BootOverlay';
 import { CommandPalette } from './shell/CommandPalette';
+import { DaemonPet } from './shell/DaemonPet';
 import { Dock } from './shell/Dock';
+import { KernelPanicOverlay } from './shell/KernelPanicOverlay';
 import { PlainSpecView } from './shell/PlainSpecView';
 import { SourceModal, SourceModalData } from './shell/SourceModal';
 import { TopBar } from './shell/TopBar';
 import { WindowFrame } from './shell/WindowFrame';
-import { ClusterOverview } from './environments/ClusterOverview';
-import { ConnectConsole } from './environments/ConnectConsole';
-import { ProdLedger } from './environments/ProdLedger';
-import { SchedScope } from './environments/SchedScope';
-import { TxSandbox } from './environments/TxSandbox';
+import { BadgesWorld } from './environments/BadgesWorld';
+import { BoardingPassWorld } from './environments/BoardingPassWorld';
+import { HeroDesktop } from './environments/HeroDesktop';
+import { KernelWorld } from './environments/KernelWorld';
+import { NotebookWorld } from './environments/NotebookWorld';
+import { TxSandboxWorld } from './environments/TxSandboxWorld';
 
-import clusterOverviewSrc from './environments/ClusterOverview.tsx?raw';
-import txSandboxSrc from './environments/TxSandbox.tsx?raw';
-import schedScopeSrc from './environments/SchedScope.tsx?raw';
-import prodLedgerSrc from './environments/ProdLedger.tsx?raw';
-import connectSrc from './environments/ConnectConsole.tsx?raw';
+import heroSrc from './environments/HeroDesktop.tsx?raw';
+import notebookSrc from './environments/NotebookWorld.tsx?raw';
+import badgesSrc from './environments/BadgesWorld.tsx?raw';
+import txSandboxSrc from './environments/TxSandboxWorld.tsx?raw';
+import kernelSrc from './environments/KernelWorld.tsx?raw';
+import boardingSrc from './environments/BoardingPassWorld.tsx?raw';
 
-const MODULE_SOURCES: Record<SubsystemId, SourceModalData> = {
+const WORLD_SOURCES: Record<SubsystemId, SourceModalData> = {
   cluster_overview: {
-    title: 'cluster_overview.sys',
-    filePath: 'src/environments/ClusterOverview.tsx',
+    title: 'terminal.app',
+    filePath: 'src/environments/HeroDesktop.tsx',
     language: 'TypeScript / React',
-    caption: 'Hero overview with deferred React Three Fiber topology and static fallback.',
-    code: clusterOverviewSrc,
+    caption: 'this is the actual file running the desktop hero right now.',
+    code: heroSrc,
     repoUrl: `${PROFILE.githubUrl}/portfolio`,
   },
-  tx_sandbox: {
-    title: 'tx_sandbox.sys',
-    filePath: 'src/environments/TxSandbox.tsx',
+  notebook: {
+    title: 'notebook.app',
+    filePath: 'src/environments/NotebookWorld.tsx',
     language: 'TypeScript / React',
-    caption: 'Interactive protocol workbench backed by deterministic ShardLedger & PBFT engines.',
+    caption: 'this is the actual file running the education notebook right now.',
+    code: notebookSrc,
+  },
+  badges: {
+    title: 'badges.app',
+    filePath: 'src/environments/BadgesWorld.tsx',
+    language: 'TypeScript / React',
+    caption: 'this is the actual file running the production lanyards right now.',
+    code: badgesSrc,
+  },
+  tx_sandbox: {
+    title: 'tx_sandbox.app',
+    filePath: 'src/environments/TxSandboxWorld.tsx',
+    language: 'TypeScript / React',
+    caption: 'this is the actual file running the ShardLedger & PBFT sandbox right now.',
     code: txSandboxSrc,
     repoUrl: `${PROFILE.githubUrl}/2pc-paxos-distributed-transaction-processing`,
   },
   sched_scope: {
-    title: 'sched_scope.ko',
-    filePath: 'src/environments/SchedScope.tsx',
+    title: 'kernel.app',
+    filePath: 'src/environments/KernelWorld.tsx',
     language: 'TypeScript / React',
-    caption: 'Bounded Wakeup Boosting (sched_ext) timeline and SecArch archival probe.',
-    code: schedScopeSrc,
+    caption: 'this is the actual file running the sched_ext & SecArch world right now.',
+    code: kernelSrc,
     repoUrl: `${PROFILE.githubUrl}/bounded-wakeup-scheduler`,
   },
-  prod_ledger: {
-    title: 'prod_ledger.log',
-    filePath: 'src/environments/ProdLedger.tsx',
-    language: 'TypeScript / React',
-    caption: 'Production systems delivery across Amazon Payments and Broadridge.',
-    code: prodLedgerSrc,
-  },
   connect: {
-    title: 'connect.sh',
-    filePath: 'src/environments/ConnectConsole.tsx',
+    title: 'boarding_pass.app',
+    filePath: 'src/environments/BoardingPassWorld.tsx',
     language: 'TypeScript / React',
-    caption: 'Interactive systems terminal, education credentials, and direct handoff.',
-    code: connectSrc,
+    caption: 'this is the actual file running the tearable boarding pass right now.',
+    code: boardingSrc,
   },
 };
 
@@ -86,24 +98,43 @@ export function App() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [sandboxMode, setSandboxMode] = useState<'shardledger' | 'pbft'>('shardledger');
   const [sourceModal, setSourceModal] = useState<SourceModalData | null>(null);
+  const [panicOpen, setPanicOpen] = useState(false);
+  const [offerOpen, setOfferOpen] = useState(false);
+  const [matrixActive, setMatrixActive] = useState(false);
   const [emailCopied, setEmailCopied] = useState(false);
   const [liveAnnouncement, setLiveAnnouncement] = useState('');
+  const [unlockedSecrets, setUnlockedSecrets] = useState<SecretId[]>([]);
+  const [interacted, setInteracted] = useState<Record<SubsystemId, boolean>>({
+    cluster_overview: false,
+    notebook: false,
+    badges: false,
+    tx_sandbox: false,
+    sched_scope: false,
+    connect: false,
+  });
 
   const sectionRefs = useRef<Record<SubsystemId, HTMLDivElement | null>>({
     cluster_overview: null,
+    notebook: null,
+    badges: null,
     tx_sandbox: null,
     sched_scope: null,
-    prod_ledger: null,
     connect: null,
   });
 
-  // Single unified ticker initialization
+  const unlockSecret = useCallback((id: SecretId) => {
+    setUnlockedSecrets((prev) => (prev.includes(id) ? prev : [...prev, id]));
+  }, []);
+
+  const markInteracted = useCallback((id: SubsystemId) => {
+    setInteracted((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
+  }, []);
+
   useEffect(() => {
     unifiedTicker.init(reducedMotion);
     return () => unifiedTicker.destroy();
   }, [reducedMotion]);
 
-  // Initial route scroll if user opened a deep link (/transactions, etc.)
   useEffect(() => {
     const initial = matchSubsystemFromLocation(window.location.pathname);
     if (initial !== 'cluster_overview') {
@@ -112,7 +143,6 @@ export function App() {
     }
   }, []);
 
-  // Track active subsystem in viewport
   useEffect(() => {
     if (plainSpec || typeof IntersectionObserver === 'undefined') return;
     const observer = new IntersectionObserver(
@@ -126,14 +156,13 @@ export function App() {
           if (id) setActiveSubsystem(id);
         }
       },
-      { threshold: [0.25, 0.5], rootMargin: '-15% 0px -35% 0px' },
+      { threshold: [0.2, 0.45], rootMargin: '-12% 0px -35% 0px' },
     );
 
     SUBSYSTEMS.forEach((sub) => {
       const el = sectionRefs.current[sub.id];
       if (el) observer.observe(el);
     });
-
     return () => observer.disconnect();
   }, [plainSpec]);
 
@@ -152,7 +181,11 @@ export function App() {
       }
 
       window.requestAnimationFrame(() => {
-        unifiedTicker.scrollToElement(sectionRefs.current[id], reducedMotion);
+        if (id === 'cluster_overview') {
+          window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+        } else {
+          unifiedTicker.scrollToElement(sectionRefs.current[id], reducedMotion);
+        }
       });
     },
     [reducedMotion],
@@ -170,7 +203,6 @@ export function App() {
     }
   }, []);
 
-  // Global keyboard shortcuts: Cmd/Ctrl+K palette & 1-5 subsystem jumps
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -184,7 +216,7 @@ export function App() {
         target?.tagName === 'INPUT' ||
         target?.tagName === 'TEXTAREA' ||
         target?.isContentEditable;
-      if (isTyping || paletteOpen || sourceModal || !booted) return;
+      if (isTyping || paletteOpen || sourceModal || panicOpen || offerOpen || !booted) return;
 
       const matched = SUBSYSTEMS.find((s) => s.shortcut === e.key);
       if (matched) {
@@ -195,14 +227,20 @@ export function App() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [booted, navigateToSubsystem, paletteOpen, sourceModal]);
+  }, [booted, navigateToSubsystem, offerOpen, paletteOpen, panicOpen, sourceModal]);
+
+  useEffect(() => {
+    if (!matrixActive) return;
+    const t = window.setTimeout(() => setMatrixActive(false), 3000);
+    return () => window.clearTimeout(t);
+  }, [matrixActive]);
 
   const completeBoot = () => {
     setBooted(true);
     try {
       window.sessionStorage.setItem('chakilam_booted', '1');
     } catch {
-      // Ignore storage restrictions
+      // Ignore storage errors
     }
   };
 
@@ -224,6 +262,7 @@ export function App() {
         activeSubsystem={activeSubsystem}
         plainSpec={plainSpec}
         sfxEnabled={sfxEnabled}
+        unlockedSecrets={unlockedSecrets}
         onTogglePlainSpec={() => {
           audioEngine.playTick('switch');
           setPlainSpec((v) => !v);
@@ -236,31 +275,68 @@ export function App() {
         }}
         onOpenPalette={() => setPaletteOpen(true)}
         onNavigateHome={() => navigateToSubsystem('cluster_overview')}
+        onUnlockSecret={unlockSecret}
       />
 
-      <main id="main-content" className="workspace">
+      <main id="main-content">
         {plainSpec ? (
           <PlainSpecView onExitPlainSpec={() => setPlainSpec(false)} />
         ) : (
           <>
             <div
+              id="cluster_overview"
               data-subsystem="cluster_overview"
               ref={(el) => {
                 sectionRefs.current.cluster_overview = el;
               }}
             >
+              <HeroDesktop
+                reducedMotion={reducedMotion}
+                onJump={navigateToSubsystem}
+                onPlainSpec={() => setPlainSpec(true)}
+                onTriggerPanic={() => {
+                  unlockSecret('panic');
+                  setPanicOpen(true);
+                }}
+                onUnlockSecret={unlockSecret}
+                onOfferAccepted={() => setOfferOpen(true)}
+                onMatrixMode={() => setMatrixActive(true)}
+              />
+            </div>
+
+            <div
+              data-subsystem="notebook"
+              ref={(el) => {
+                sectionRefs.current.notebook = el;
+              }}
+            >
               <WindowFrame
-                id="cluster_overview"
-                modulePath="cluster_overview.sys"
-                active={activeSubsystem === 'cluster_overview'}
-                badge="Stony Brook · MS CS"
-                onViewSource={() => setSourceModal(MODULE_SOURCES.cluster_overview)}
+                id="notebook"
+                modulePath="notebook.app"
+                barBg="#f6f1e4"
+                barFg="#1d3f9c"
+                barLine="#d1301f"
+                onViewSource={() => setSourceModal(WORLD_SOURCES.notebook)}
               >
-                <ClusterOverview
-                  reducedMotion={reducedMotion}
-                  onJumpToSubsystem={navigateToSubsystem}
-                  onOpenPlainSpec={() => setPlainSpec(true)}
-                />
+                <NotebookWorld />
+              </WindowFrame>
+            </div>
+
+            <div
+              data-subsystem="badges"
+              ref={(el) => {
+                sectionRefs.current.badges = el;
+              }}
+            >
+              <WindowFrame
+                id="badges"
+                modulePath="badges.app"
+                barBg="#16140f"
+                barFg="#d9d4c7"
+                barLine="#000"
+                onViewSource={() => setSourceModal(WORLD_SOURCES.badges)}
+              >
+                <BadgesWorld />
               </WindowFrame>
             </div>
 
@@ -272,15 +348,17 @@ export function App() {
             >
               <WindowFrame
                 id="tx_sandbox"
-                modulePath="tx_sandbox.sys"
-                active={activeSubsystem === 'tx_sandbox'}
-                badge="Simulation · Java 21 / gRPC"
-                onViewSource={() => setSourceModal(MODULE_SOURCES.tx_sandbox)}
+                modulePath="tx_sandbox.app"
+                barBg="#ffb000"
+                barFg="#14110d"
+                barLine="#000"
+                onViewSource={() => setSourceModal(WORLD_SOURCES.tx_sandbox)}
               >
-                <TxSandbox
+                <TxSandboxWorld
                   mode={sandboxMode}
                   onModeChange={setSandboxMode}
                   onInspectSource={setSourceModal}
+                  onInteract={() => markInteracted('tx_sandbox')}
                 />
               </WindowFrame>
             </div>
@@ -293,29 +371,16 @@ export function App() {
             >
               <WindowFrame
                 id="sched_scope"
-                modulePath="sched_scope.ko"
-                active={activeSubsystem === 'sched_scope'}
-                badge="C / eBPF · Storage Lab"
-                onViewSource={() => setSourceModal(MODULE_SOURCES.sched_scope)}
+                modulePath="kernel.app"
+                barBg="#161b22"
+                barFg="#39d353"
+                barLine="#000"
+                onViewSource={() => setSourceModal(WORLD_SOURCES.sched_scope)}
               >
-                <SchedScope onInspectSource={setSourceModal} />
-              </WindowFrame>
-            </div>
-
-            <div
-              data-subsystem="prod_ledger"
-              ref={(el) => {
-                sectionRefs.current.prod_ledger = el;
-              }}
-            >
-              <WindowFrame
-                id="prod_ledger"
-                modulePath="prod_ledger.log"
-                active={activeSubsystem === 'prod_ledger'}
-                badge="Amazon · Broadridge"
-                onViewSource={() => setSourceModal(MODULE_SOURCES.prod_ledger)}
-              >
-                <ProdLedger />
+                <KernelWorld
+                  onInspectSource={setSourceModal}
+                  onInteract={() => markInteracted('sched_scope')}
+                />
               </WindowFrame>
             </div>
 
@@ -327,44 +392,49 @@ export function App() {
             >
               <WindowFrame
                 id="connect"
-                modulePath="connect.sh"
-                active={activeSubsystem === 'connect'}
-                badge="CLI · Handoff"
-                onViewSource={() => setSourceModal(MODULE_SOURCES.connect)}
+                modulePath="boarding_pass.app"
+                barBg="#e8412c"
+                barFg="#ffffff"
+                barLine="#000"
+                onViewSource={() => setSourceModal(WORLD_SOURCES.connect)}
               >
-                <ConnectConsole
-                  onJumpToSubsystem={navigateToSubsystem}
-                  onOpenPlainSpec={() => setPlainSpec(true)}
-                  onCopyEmail={handleCopyEmail}
+                <BoardingPassWorld
                   emailCopied={emailCopied}
+                  onCopyEmail={handleCopyEmail}
+                  onPlainSpec={() => setPlainSpec(true)}
+                  onTearStub={() => {
+                    unlockSecret('boarding');
+                    markInteracted('connect');
+                    audioEngine.playTick('commit');
+                  }}
                 />
               </WindowFrame>
             </div>
 
-            {/* Accessible static plain-text specification for screen readers & rapid inspection */}
-            <details className="plain-details">
-              <summary>$ cat readme.txt (plain-text specification for screen readers and quick review)</summary>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 14, fontSize: '0.88rem', color: 'var(--ink-secondary)' }}>
-                <div>
-                  <strong>{PROFILE.name}</strong> — {PROFILE.headline}
+            <div className="plain-details">
+              <details>
+                <summary>$ cat readme.txt (plain text version for screen readers &amp; recruiters)</summary>
+                <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 10, fontSize: 12.5, color: 'var(--ink-soft)' }}>
+                  <div>
+                    <strong>{PROFILE.name}</strong> — {PROFILE.headline}
+                  </div>
+                  <div>
+                    <strong>experience:</strong>{' '}
+                    {EXPERIENCE.map((e) => `${e.company} (${e.role}, ${e.period})`).join(' · ')}
+                  </div>
+                  <div>
+                    <strong>systems projects:</strong> {PROJECTS.map((p) => p.title).join(' · ')}
+                  </div>
+                  <div>
+                    <strong>education:</strong>{' '}
+                    {EDUCATION.map((ed) => `${ed.institution} (${ed.degree}, ${ed.period})`).join(' · ')}
+                  </div>
+                  <div>
+                    <strong>contact:</strong> {PROFILE.email} · {PROFILE.githubUrl}
+                  </div>
                 </div>
-                <div>
-                  <strong>Experience:</strong>{' '}
-                  {EXPERIENCE.map((e) => `${e.company} (${e.role}, ${e.period})`).join(' · ')}
-                </div>
-                <div>
-                  <strong>Systems Projects:</strong>{' '}
-                  {PROJECTS.map((p) => p.title).join(' · ')}
-                </div>
-                <div>
-                  <strong>Education:</strong>{' '}
-                  {EDUCATION.map((ed) => `${ed.institution} (${ed.degree}, ${ed.period})`).join(' · ')}
-                </div>
-                <div>
-                  <strong>Contact:</strong> {PROFILE.email} · {PROFILE.githubUrl}
-                </div>
-              </div>
-            </details>
+              </details>
+            </div>
           </>
         )}
       </main>
@@ -374,6 +444,14 @@ export function App() {
         plainSpec={plainSpec}
         onSelectSubsystem={navigateToSubsystem}
       />
+
+      {!plainSpec && (
+        <DaemonPet
+          activeSubsystem={activeSubsystem}
+          interacted={interacted}
+          onJump={navigateToSubsystem}
+        />
+      )}
 
       <CommandPalette
         open={paletteOpen}
@@ -386,6 +464,66 @@ export function App() {
       />
 
       <SourceModal source={sourceModal} onClose={() => setSourceModal(null)} />
+      <KernelPanicOverlay open={panicOpen} onDismiss={() => setPanicOpen(false)} />
+
+      {offerOpen && (
+        <div
+          className="palette-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Offer accepted easter egg"
+          onClick={() => setOfferOpen(false)}
+        >
+          <div
+            style={{
+              background: '#14110d',
+              border: '2px solid var(--green)',
+              boxShadow: '7px 7px #000',
+              padding: 24,
+              maxWidth: 420,
+            }}
+          >
+            <div style={{ color: 'var(--green)', fontWeight: 800, fontSize: 18 }}>
+              offer accepted.
+            </div>
+            <p style={{ color: 'var(--ink-soft)', marginTop: 8, fontSize: 13 }}>
+              sudo privilege verified. let&apos;s build distributed systems that never wake up at 3am.
+            </p>
+            <div style={{ marginTop: 16, display: 'flex', gap: 8 }}>
+              <button type="button" className="neo-btn neo-btn--green" onClick={handleCopyEmail}>
+                copy {PROFILE.email}
+              </button>
+              <button type="button" className="neo-btn neo-btn--dark" onClick={() => setOfferOpen(false)}>
+                close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {matrixActive && (
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 115,
+            pointerEvents: 'none',
+            background: 'rgba(0, 18, 6, 0.45)',
+            color: 'var(--green)',
+            fontFamily: 'var(--mono)',
+            fontSize: 14,
+            padding: 20,
+            overflow: 'hidden',
+          }}
+        >
+          {Array.from({ length: 18 }, (_, i) => (
+            <div key={i} style={{ opacity: 0.75 }}>
+              0x{(i * 7919).toString(16)} PREPARE(v=1) → COMMIT(quorum=5/7) → sched_ext_boost(4ms)
+            </div>
+          ))}
+        </div>
+      )}
 
       <div className="sr-only" aria-live="polite">
         {liveAnnouncement}
