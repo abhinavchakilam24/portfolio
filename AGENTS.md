@@ -23,13 +23,13 @@
 ### Directory Boundaries
 ```text
 src/
-  core/          # Routing, single-ticker scheduler, audio synth, keyboard/command registry
-  data/          # Verified structured portfolio content, sanitized trace fixtures, source snippets
-  simulations/   # Pure, framework-agnostic TypeScript state machines (ShardLedger, PBFT, BWB, SecArch)
-  shell/         # Top telemetry bar, floating dock, Command Palette (⌘K), boot overlay, Plain Spec Mode
-  environments/  # Feature modules (cluster_overview, tx_sandbox, sched_scope, prod_ledger, connect)
-  styles/        # Layered CSS tokens, base reset, typography, motion curves
-tests/           # Unit tests for deterministic simulation engines & trace parity
+  core/          # Routing, dynamic favicon, secrets, single-ticker scheduler, audio synth
+  data/          # Verified structured portfolio content, SmallBank CSV metrics, Java/C excerpts
+  simulations/   # Pure, framework-agnostic TypeScript state machines (ShardLedger, PBFT, BWB)
+  shell/         # Top menubar, dock, Command Palette (⌘K), boot overlay, panic overlay, Plain Spec
+  environments/  # 6 systems worlds (HeroDesktop, KernelEdu, ProdTmux, TxSandbox, Kernel, SshConnect)
+  styles/        # Layered CSS tokens and base reset
+tests/           # Vitest unit tests (simulations/) & Playwright E2E integration tests (e2e/)
 scripts/         # Post-build static fallback & GitHub Pages SPA 404 generator
 ```
 

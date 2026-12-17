@@ -134,7 +134,20 @@ export function App() {
       const target = sectionRefs.current[initial];
       window.setTimeout(() => unifiedTicker.scrollToElement(target, true), 60);
     }
-  }, []);
+
+    const onPopState = () => {
+      const next = matchSubsystemFromLocation(window.location.pathname);
+      setPlainSpec(false);
+      setActiveSubsystem(next);
+      if (next === 'cluster_overview') {
+        unifiedTicker.scrollToTop(true);
+      } else {
+        unifiedTicker.scrollToElement(sectionRefs.current[next], true);
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [reducedMotion]);
 
   useEffect(() => {
     if (plainSpec || typeof IntersectionObserver === 'undefined') return;
@@ -175,7 +188,7 @@ export function App() {
 
       window.requestAnimationFrame(() => {
         if (id === 'cluster_overview') {
-          window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+          unifiedTicker.scrollToTop(reducedMotion);
         } else {
           unifiedTicker.scrollToElement(sectionRefs.current[id], reducedMotion);
         }

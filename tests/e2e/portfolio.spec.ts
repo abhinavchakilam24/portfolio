@@ -53,6 +53,13 @@ test.describe('chakilam_os systems integration', () => {
     await expect(page).toHaveURL(/\/transactions$/);
     await expect(page).toHaveTitle(/tx_sandbox\.ko/);
 
+    // Browser Back/Forward restores subsystem route cleanly
+    await page.goBack();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveTitle(/tty0\.sys/);
+    await page.goForward();
+    await expect(page).toHaveURL(/\/transactions$/);
+
     // Command palette jumps to PBFT
     await page.keyboard.press('Control+k');
     const palette = page.getByRole('dialog', { name: 'Command Palette' });

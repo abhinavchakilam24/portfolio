@@ -49,10 +49,18 @@ class UnifiedTicker {
     };
   }
 
+  scrollToTop(immediate = false): void {
+    if (this.lenis) {
+      this.lenis.scrollTo(0, { immediate });
+      return;
+    }
+    window.scrollTo({ top: 0, behavior: immediate ? 'auto' : 'smooth' });
+  }
+
   scrollToElement(el: HTMLElement | null, immediate = false): void {
     if (!el) return;
-    if (this.lenis && !immediate) {
-      this.lenis.scrollTo(el, { offset: -64 });
+    if (this.lenis) {
+      this.lenis.scrollTo(el, { offset: -30, immediate });
       return;
     }
     el.scrollIntoView({ behavior: immediate ? 'auto' : 'smooth', block: 'start' });
