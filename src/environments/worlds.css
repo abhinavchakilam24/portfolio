@@ -65,6 +65,13 @@
   padding: 0 2px;
 }
 
+.hero-links {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 .stats {
   margin-top: 22px;
   display: flex;

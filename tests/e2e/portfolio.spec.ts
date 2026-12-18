@@ -34,6 +34,11 @@ test.describe('chakilam_os systems integration', () => {
     await expect(offerModal).toBeVisible();
     await offerModal.getByRole('button', { name: 'close' }).click();
 
+    // Primary hero links visible on both desktop and mobile
+    await expect(
+      page.getByLabel('Primary links').getByRole('link', { name: /resume\.pdf/i }),
+    ).toHaveAttribute('href', '/Abhinav_Chakilam_Resume.pdf');
+
     // Desktop icons: resume.pdf link + panic.sh kernel panic
     if (!isMobile) {
       await expect(page.locator('.desk-icons a', { hasText: 'resume.pdf' })).toHaveAttribute(

@@ -188,6 +188,36 @@ export function HeroDesktop({
             <span className="mark">break a node below</span> or inspect the source on GitHub.
           </p>
 
+          <div className="hero-links" aria-label="Primary links">
+            <a
+              href={resolveAppPath(PROFILE.resumeUrl)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="term-chip"
+            >
+              resume.pdf ↗
+            </a>
+            <a
+              href={PROFILE.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="term-chip"
+            >
+              github ↗
+            </a>
+            <a
+              href={PROFILE.linkedinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="term-chip"
+            >
+              linkedin ↗
+            </a>
+            <a href={`mailto:${PROFILE.email}`} className="term-chip">
+              {PROFILE.email}
+            </a>
+          </div>
+
           <div className="stats">
             <div className="stat">
               <b>9</b>
